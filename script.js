@@ -5,6 +5,67 @@ const todo = document.getElementById('todo');
 const priority = document.querySelector('select');
 const deadline = document.querySelector('input[type="date"]');
 const submit = document.getElementById('submit');
+const storage = localStorage;
+
+const filterButton = document.createElement('button');
+filterButton.textContent = '優先度（高）で絞り込み';
+filterButton.id = 'priority';
+const main = document.querySelector('main');
+main.appendChild(filterButton);
+
+const remove = document.createElement('button');
+remove.textContent = '完了したTODOを削除する';
+remove.id = 'remove';
+const br = document.createElement('br');
+main.appendChild(br);
+main.appendChild(remove);
+
+let list = [];
+
+const addItem = (item) => {
+    const tr = document.createElement('tr');
+
+    for (const prop in item) {
+        const td = document.createElement('td');
+        if (prop === 'done') {
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = item[prop];
+            td.appendChild(checkbox);
+
+            checkbox.addEventListener('change', (ev) => {
+                item.done = ev.currentTarget.checked;
+                storage.todoList = JSON.stringify(list);
+            });
+        } else {
+            td.textContent = item[prop];
+        }
+        tr.append(td);
+    }
+    table.append(tr);
+};
+
+const clearTable = () => {
+    const trList = Array.from(document.getElementsByTagName('tr'));
+    trList.shift();
+    for (const tr of trList) {
+        tr.remove();
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    //let list = [];
+    const json = storage.todoList;
+    if (json === undefined) {
+        return;
+    }
+
+    list = JSON.parse(json);
+    
+    for (const item of list) {
+        addItem(item);
+    }
+});
 
 submit.addEventListener('click', () =>{
     const item = {};
@@ -36,26 +97,33 @@ submit.addEventListener('click', () =>{
 
     console.log(item);
 
+    addItem(item);
+
+    list.push(item);
+    storage.todoList = JSON.stringify(list);
+
     todo.value = '';
     priority.value = '普';
     deadline.value = '';
-
-    const tr = document.createElement('tr');
-    
-    for (const prop in item) {
-        const td = document.createElement('td');
-        if (prop === 'done') {
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.checked = item[prop];
-            td.appendChild(checkbox);   
-        } else {
-            td.textContent = item[prop];
-        }
-        tr.appendChild(td);
-    }
-
-    table.append(tr);
 });
 
-//https://zenn.dev/ojk/books/intro-to-javascript/viewer/js-todolist#:~:text=(tr)%3B%0A%7D)%3B-,%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8%E3%81%AB%E8%A8%98%E9%8C%B2%E3%81%99%E3%82%8B,-%E3%81%9B%E3%81%A3%E3%81%8B%E3%81%8F%E5%85%A5%E5%8A%9B%E3%81%97%E3%81%9F
+filterButton.addEventListener('click', () => {
+    clearTable();
+
+    for (const item of list) {
+        if (item.priority === '高') {
+            addItem(item);
+        }
+    }
+});
+
+remove.addEventListener('click', () => {
+    clearTable();
+    list = list.filter((item) => item.done === false    );
+    
+    for (const item of list) {
+        addItem(item);
+    }
+
+    storage.todoList = JSON.stringify(list);
+});
