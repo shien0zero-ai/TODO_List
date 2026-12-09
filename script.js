@@ -54,7 +54,6 @@ const clearTable = () => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    //let list = [];
     const json = storage.todoList;
     if (json === undefined) {
         return;
@@ -70,29 +69,29 @@ document.addEventListener('DOMContentLoaded', () => {
 submit.addEventListener('click', () =>{
     const item = {};
 
-    if (todo.value !== '') {
-        item.todo = todo.value;
-    } else {
-        item.todo = 'ダミーTODO';
-    }
+    // if (todo.value !== '') {
+    //     item.todo = todo.value;
+    // } else {
+    //     item.todo = 'ダミーTODO';
+    // }
 
+    // item.priority = priority.value;
+
+    // if (deadline.value !== '') {
+    //     item.deadline = deadline.value;
+    // } else {
+    //     const date = new Date();
+    //     item.deadline = date.toLocaleDateString();
+    // }
+
+    if (deadline.value === '') {
+        window.alert('期限を入力してください');
+       return;
+    };
+
+    item.todo = todo.value;
     item.priority = priority.value;
-
-    if (deadline.value !== '') {
-        item.deadline = deadline.value;
-    } else {
-        const date = new Date();
-        item.deadline = date.toLocaleDateString();
-    }
-
-    // if (deadline.value === '') {
-    //     window.alert('期限を入力してください');
-    //     return;
-    // };
-
-    //item.todo = todo.value;
-    //item.priority = priority.value;
-    //item.deadline = deadline.value;
+    item.deadline = deadline.value;
     item.done = false;
 
     console.log(item);
